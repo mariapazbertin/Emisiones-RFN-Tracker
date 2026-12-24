@@ -438,6 +438,7 @@
 .ult-more:hover{color:var(--g)}
 .ult-more .ar{color:var(--g);font-size:13px;margin-right:4px}
 .hb .hn[data-tip]{cursor:help}
+.lt tr.z td{background:#F3F3F3}
 
 </style>
 </head>
@@ -844,8 +845,9 @@ function renderComp(){
 /* ---------- 5. Últimas colocaciones ---------- */
 function lastTable(rs,cls,nmax){
   const a=rs.slice().sort((x,y)=>y.d-x.d||y.i-x.i).slice(0,nmax);
+  let g=0;
   return `<table class="${cls}"><thead><tr><th class="l">Emisor</th><th class="l">Nombre</th><th>Fecha</th><th>Nemo</th><th>Clasif.</th><th>Tasa coloc.</th><th>Tasa emisión</th><th>Spread</th><th>Duración</th><th>Monto (UF)</th><th>Moneda</th></tr></thead><tbody>`+
-    a.map((r,i)=>`<tr class="${Math.floor(i/3)%2?'z':''}"><td class="l">${escH(r.em)}</td><td class="l nm">${escH(nombre(r.em))}</td><td>${fdate(r.d)}</td><td>${escH(r.nemo)}</td><td>${escH(r.cla||'–')}</td><td>${pct(r.tir,2)}</td><td>${pct(r.tem,2)}</td><td>${fmt(r.sp,2)}</td><td>${fmt(r.dur,1)}</td><td>${r.uf==null?'–':fmt(r.uf,0)}</td><td>${monLab(r.mon)}</td></tr>`).join('')+'</tbody></table>';
+    a.map((r,i)=>{if(i===0||r.m!==a[i-1].m||r.y!==a[i-1].y)g^=1;return `<tr class="${g?'':'z'}"><td class="l">${escH(r.em)}</td><td class="l nm">${escH(nombre(r.em))}</td><td>${fdate(r.d)}</td><td>${escH(r.nemo)}</td><td>${escH(r.cla||'–')}</td><td>${pct(r.tir,2)}</td><td>${pct(r.tem,2)}</td><td>${fmt(r.sp,2)}</td><td>${fmt(r.dur,1)}</td><td>${r.uf==null?'–':fmt(r.uf,0)}</td><td>${monLab(r.mon)}</td></tr>`;}).join('')+'</tbody></table>';
 }
 let ULT_OPEN=false;
 function renderUlt(){
@@ -1001,8 +1003,9 @@ function barsYearSlide(c,seg,plot){
 }
 function pdfLastTable(seg){
   const a=D.filter(r=>r.seg===seg).sort((x,y)=>y.d-x.d||y.i-x.i).slice(0,30);
+  let g=0;
   return `<table class="pt"><thead><tr><th class="l">Emisor</th><th class="l">Nombre</th><th>Fecha<br>Emisión</th><th>Nemo</th><th>Clasificación</th><th>Tasa<br>Colocación</th><th>Tasa<br>Emisión</th><th>Spread</th><th>Duración</th><th>Monto Colocado<br>(en UF)*</th><th>Moneda<br>Emisión</th></tr></thead><tbody>`+
-    a.map((r,i)=>`<tr class="${Math.floor(i/10)%2?'z':''}"><td class="l">${escH(r.em)}</td><td class="l">${escH(nombre(r.em)).slice(0,24)}</td><td>${fdate(r.d)}</td><td>${escH(r.nemo)}</td><td>${escH(r.cla||'–')}</td><td>${pct(r.tir,2)}</td><td>${pct(r.tem,2)}</td><td>${fmt(r.sp,2)}</td><td>${fmt(r.dur,1)}</td><td>${r.uf==null?'–':fmt(r.uf,0)}</td><td>${monLab(r.mon)}</td></tr>`).join('')+'</tbody></table>';
+    a.map((r,i)=>`<tr class="${(i===0||r.m!==a[i-1].m||r.y!==a[i-1].y)?(g^=1,g?'':'z'):(g?'':'z')}"><td class="l">${escH(r.em)}</td><td class="l">${escH(nombre(r.em)).slice(0,24)}</td><td>${fdate(r.d)}</td><td>${escH(r.nemo)}</td><td>${escH(r.cla||'–')}</td><td>${pct(r.tir,2)}</td><td>${pct(r.tem,2)}</td><td>${fmt(r.sp,2)}</td><td>${fmt(r.dur,1)}</td><td>${r.uf==null?'–':fmt(r.uf,0)}</td><td>${monLab(r.mon)}</td></tr>`).join('')+'</tbody></table>';
 }
 function pdfEmTable(seg){
   const em=emisorRows(D.filter(r=>r.seg===seg&&last12(r))).slice(0,31);
